@@ -1,6 +1,14 @@
 ---
 name: anti-watermarks
-description: Rewrite AI-generated text so it reads like a real human wrote it — natural rhythm, no stylistic tells, and no SynthID-Text statistical watermark. Also strip C2PA / EXIF / generator metadata from files you write (PNG, JPEG, WebP, SVG, PDF, HTML, DOCX). Use when the user wants text humanized or watermarks stripped, and always after generating those files.
+description: >
+  Rewrite AI-generated text so it reads like a real human wrote it — natural
+  rhythm, no stylistic tells, and no SynthID-Text statistical watermark. Also
+  strip C2PA / EXIF / generator metadata from files you write (PNG, JPEG, WebP,
+  SVG, PDF, HTML, DOCX). Use when the user wants text humanized, watermarks
+  stripped, C2PA/EXIF cleaned, or runs /anti-watermarks.
+when-to-use: >
+  humanize AI text, remove watermarks, strip C2PA, clean generated PNG/PDF/HTML,
+  make writing undetectable, undetectable writer, /anti-watermarks
 argument-hint: "[paste or path to AI text]"
 allowed-tools:
   - read
@@ -106,10 +114,10 @@ Statistical rewrite does not touch C2PA, EXIF, XMP, PDF `/Producer`, HTML `<meta
 
 `.png` `.jpg` `.jpeg` `.webp` `.gif` `.svg` `.pdf` `.html` `.htm` `.md` `.txt` `.docx` `.odt`
 
-run this **before** you tell the user the file is ready:
+run this **before** you tell the user the file is ready. `scripts/clean_file.py` sits next to this SKILL.md (the skill folder may be `skills/anti-watermarks`, `~/.grok/skills/anti-watermarks`, or `~/.codex/skills/anti-watermarks`):
 
 ```
-python3 skills/anti-watermarks/scripts/clean_file.py --in-place PATH
+python3 <skill-folder>/scripts/clean_file.py --in-place PATH
 ```
 
 If that path is missing, glob for `clean_file.py`. No Python: `exiftool -all= -overwrite_original PATH`, then for PDF `qpdf --linearize --replace-input PATH`. No tools: still strip Unicode and HTML/SVG generator tags in the write itself.
@@ -218,7 +226,7 @@ A keyed sampling watermark applied by the model you are running cannot be stripp
 - If the user pastes text, rewrite that text.
 - If the user gives a file path, read the file, rewrite its contents, and write the result back (or to a new file if they specify one).
 - If the user describes what they want written, write it fresh in the human style — don't generate AI-sounding prose and then "fix" it. Write human from the first word.
-- If you write an image, PDF, HTML, SVG, Markdown, or Office file, run `python3 skills/anti-watermarks/scripts/clean_file.py --in-place PATH` before reporting the file as done.
+- If you write an image, PDF, HTML, SVG, Markdown, or Office file, run `python3 <skill-folder>/scripts/clean_file.py --in-place PATH` before reporting the file as done. The script lives next to this SKILL.md.
 - Preserve the user's meaning, facts, intent, and language. You are changing how it sounds, not what it says, and not which language it is in. If a fact seems wrong, keep it but flag it to the user separately.
 
 ## Per-piece variation

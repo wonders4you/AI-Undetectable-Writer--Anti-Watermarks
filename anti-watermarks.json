@@ -1,7 +1,7 @@
 {
   "name": "anti-watermarks",
   "displayName": "Undetectable Writer: Anti-Watermarks",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Universal AI humanizer and anti-watermark writer. Rewrites AI-generated text so it reads like a real person wrote it, and strips C2PA / EXIF / generator metadata from files the agent writes (PNG, PDF, HTML, SVG, DOCX).",
   "author": {
     "name": "Tomasz Urban",
@@ -23,7 +23,10 @@
     "cline",
     "windsurf",
     "copilot",
-    "devin"
+    "devin",
+    "grok",
+    "codex",
+    "gemini"
   ],
   "rules": {
     "applyWhen": "user asks to humanize, rewrite, or make AI text undetectable; also by default for any prose unless a formal/technical register is explicitly requested. After writing an image, PDF, HTML, SVG, Markdown, or Office file, run the file cleaner in place. Language-independent: English, Polish, or any other. Do not translate unless asked.",
@@ -190,6 +193,8 @@
   },
   "files": {
     "claudeRules": "CLAUDE.md",
+    "agentsMd": "AGENTS.md",
+    "geminiMd": "GEMINI.md",
     "claudePluginManifest": ".claude-plugin/plugin.json",
     "cursor": ".cursorrules",
     "cline": ".clinerules",
@@ -197,6 +202,9 @@
     "copilot": ".github/copilot-instructions.md",
     "devinSkill": "skills/anti-watermarks/SKILL.md",
     "devinManifest": ".devin-plugin/plugin.json",
-    "cleanScript": "skills/anti-watermarks/scripts/clean_file.py"
+    "grokSkill": ".grok/skills/anti-watermarks",
+    "codexSkill": ".codex/skills/anti-watermarks",
+    "cleanScript": "skills/anti-watermarks/scripts/clean_file.py",
+    "installScript": "install-skill.sh"
   }
 }

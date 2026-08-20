@@ -84,7 +84,7 @@ Use it when you need:
 - an **AI humanizer** for blog posts, docs, emails, essays
 - **undetectable AI writing** in the sense of no template, no banned vocabulary, no symmetric paragraphs
 - an **anti-watermark writer** for text that may carry SynthID-Text
-- rules that fire inside **Claude Code**, **Cursor**, **GitHub Copilot**, **Cline**, **Windsurf**, or **Devin** — not a separate web app you paste into
+- rules that fire inside **Grok**, **Codex**, **Claude Code**, **Cursor**, **GitHub Copilot**, **Cline**, **Windsurf**, **Gemini CLI**, or **Devin** — not a separate web app you paste into
 
 It is not a promise that GPTZero, Originality.ai, Turnitin, or any named detector will always return “human.” Those tools change. The plugin attacks the actual tells: style fingerprints and statistical word-choice marks in the source.
 
@@ -102,8 +102,11 @@ Before every rewrite the model derives a local rule sheet (transitions, brochure
 
 | Tool | File | Where it goes |
 |------|------|---------------|
+| Grok | `.grok/skills/anti-watermarks/` | Repo skill, or `~/.grok/skills/` / `grok plugin install` |
+| Codex | `AGENTS.md` + `.codex/skills/anti-watermarks/` | Project root + Codex skills dir (also `~/.agents/skills/`) |
 | Claude (CLI / Desktop) | `CLAUDE.md` | Project root |
 | Claude Code plugin | `.claude-plugin/plugin.json` + `skills/` | Install as a plugin |
+| Gemini CLI | `GEMINI.md` | Project root |
 | Cursor | `.cursorrules` | Project root |
 | Cline | `.clinerules` | Project root |
 | Windsurf | `.windsurfrules` | Project root |
@@ -111,6 +114,48 @@ Before every rewrite the model derives a local rule sheet (transitions, brochure
 | Devin CLI | `.devin-plugin/plugin.json` + `skills/` | Install as a Devin plugin |
 
 Machine-readable config: [`anti-watermarks.json`](anti-watermarks.json).
+
+---
+
+## Install as a Grok skill / plugin
+
+The skill is at `skills/anti-watermarks/SKILL.md`. Grok also sees the repo copy under `.grok/skills/anti-watermarks/` (symlink). Invoke `/anti-watermarks`.
+
+User-global (every project):
+
+```bash
+./install-skill.sh
+# or:
+mkdir -p ~/.grok/skills
+ln -sfn "$(pwd)/skills/anti-watermarks" ~/.grok/skills/anti-watermarks
+```
+
+As a Grok plugin:
+
+```bash
+grok plugin install wonders4you/AI-Undetectable-Writer--Anti-Watermarks --trust
+# local checkout:
+grok plugin install . --trust
+```
+
+Confirm with `grok inspect`. New session if the slash menu is stale.
+
+---
+
+## Install as a Codex skill
+
+Codex reads `AGENTS.md` (same rules as `CLAUDE.md`) and skills under `.codex/skills/` or `~/.codex/skills/` / `~/.agents/skills/`.
+
+```bash
+./install-skill.sh
+# or:
+mkdir -p ~/.codex/skills ~/.agents/skills
+ln -sfn "$(pwd)/skills/anti-watermarks" ~/.codex/skills/anti-watermarks
+ln -sfn "$(pwd)/skills/anti-watermarks" ~/.agents/skills/anti-watermarks
+cp AGENTS.md /path/to/your/project/AGENTS.md
+```
+
+In Codex: `$anti-watermarks` or `/skills`.
 
 ---
 
@@ -141,6 +186,18 @@ Local installs are linked, so skill edits apply on the next session.
 ---
 
 ## Install for Cursor, Copilot, Cline, Windsurf
+
+### Codex / AGENTS.md
+
+```bash
+cp AGENTS.md /path/to/your/project/AGENTS.md
+```
+
+### Gemini CLI
+
+```bash
+cp GEMINI.md /path/to/your/project/GEMINI.md
+```
 
 ### Claude
 
@@ -175,8 +232,14 @@ cp .github/copilot-instructions.md /path/to/your/repo/.github/copilot-instructio
 
 ### Global install
 
-- **Claude:** `~/.claude/CLAUDE.md`
-- **Cursor:** `~/.cursor/cursor.rules`
+```bash
+./install-skill.sh
+```
+
+- **Grok:** `~/.grok/skills/anti-watermarks`
+- **Codex:** `~/.codex/skills/anti-watermarks` and `~/.agents/skills/anti-watermarks`
+- **Claude:** `~/.claude/CLAUDE.md` and `~/.claude/skills/anti-watermarks`
+- **Cursor:** `~/.cursor/cursor.rules` and `~/.cursor/skills/anti-watermarks`
 - **Cline:** `~/.cline/cline.rules`
 - **Windsurf:** global rules in settings
 - **Devin:** `~/.config/devin/skills/anti-watermarks/SKILL.md`
@@ -223,12 +286,17 @@ anti-watermarks/
 ├── .claude-plugin/plugin.json
 ├── .devin-plugin/plugin.json
 ├── .github/copilot-instructions.md
+├── .grok/skills/anti-watermarks/     → skills/anti-watermarks
+├── .codex/skills/anti-watermarks/    → skills/anti-watermarks
 ├── skills/anti-watermarks/SKILL.md
 ├── skills/anti-watermarks/scripts/clean_file.py
+├── AGENTS.md
+├── GEMINI.md
+├── CLAUDE.md
+├── install-skill.sh
 ├── .clinerules
 ├── .cursorrules
 ├── .windsurfrules
-├── CLAUDE.md
 ├── LICENSE
 ├── README.md
 └── anti-watermarks.json
