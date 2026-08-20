@@ -27,12 +27,13 @@ The repo ships rule files for every popular AI tool. Copy the right one into you
 
 | Tool | File | Where it goes |
 |------|------|---------------|
-| Claude (CLI / Desktop) | `CLAUDE.md` | Project root |
+| Claude (CLI / Desktop) | `CLAUDE.md` | Project root (rules) |
+| Claude (plugin) | `.claude-plugin/plugin.json` + `skills/` | Install as a Claude plugin (see below) |
 | Cursor | `.cursorrules` | Project root |
 | Cline | `.clinerules` | Project root |
 | Windsurf | `.windsurfrules` | Project root |
 | GitHub Copilot | `.github/copilot-instructions.md` | `.github/` in your repo |
-| Devin CLI | `skills/undetectable-writer/SKILL.md` | Install as a plugin (see below) |
+| Devin CLI | `.devin-plugin/plugin.json` + `skills/` | Install as a Devin plugin (see below) |
 
 A machine-readable config lives in `undetectable-writer.json` for tools and scripts that consume JSON.
 
@@ -51,6 +52,18 @@ Then invoke the skill in any Devin session:
 ```
 
 Local installs are linked, so edits to the skill apply on the next session.
+
+## Install as a Claude plugin
+
+The repo ships a `.claude-plugin/plugin.json` manifest, so Claude Code can load it directly as a plugin. The skill lives under `skills/undetectable-writer/SKILL.md` and is auto-discovered.
+
+From a Claude Code marketplace, add the repo as a plugin source. Locally, you can symlink or copy the folder into your Claude plugins directory. Once installed, the skill is available as:
+
+```
+/undetectable-writer:undetectable-writer [paste or path to AI text]
+```
+
+For per-project rules without the plugin system, just copy `CLAUDE.md` into your project root (see below).
 
 ---
 
@@ -143,17 +156,19 @@ Only when every check passes does the text come back.
 
 ```
 undetectable-writer/
+├── .claude-plugin/
+│   └── plugin.json                          # Claude plugin manifest
 ├── .devin-plugin/
 │   └── plugin.json                          # Devin plugin manifest
 ├── .github/
 │   └── copilot-instructions.md              # GitHub Copilot rules
 ├── skills/
 │   └── undetectable-writer/
-│       └── SKILL.md                         # Devin skill (full rules)
+│       └── SKILL.md                         # Skill (full rules, shared by Claude + Devin)
 ├── .clinerules                              # Cline rules
 ├── .cursorrules                             # Cursor rules
 ├── .windsurfrules                           # Windsurf rules
-├── CLAUDE.md                                # Claude rules
+├── CLAUDE.md                                # Claude per-project rules
 ├── LICENSE                                  # MIT
 ├── README.md                                # This file
 └── undetectable-writer.json                 # Machine-readable config

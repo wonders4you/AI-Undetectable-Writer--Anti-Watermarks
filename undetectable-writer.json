@@ -64,7 +64,8 @@
     ]
   },
   "files": {
-    "claude": "CLAUDE.md",
+    "claudeRules": "CLAUDE.md",
+    "claudePluginManifest": ".claude-plugin/plugin.json",
     "cursor": ".cursorrules",
     "cline": ".clinerules",
     "windsurf": ".windsurfrules",
