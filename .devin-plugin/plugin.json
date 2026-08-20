@@ -1,0 +1,23 @@
+{
+  "name": "undetectable-writer",
+  "version": "1.0.0",
+  "description": "Universal AI humanizer plugin. Rewrites AI-generated text so it reads like a real person wrote it — varied rhythm, natural imperfections, no detectable patterns. Works across Claude, Cursor, Cline, Windsurf, Copilot, and Devin.",
+  "author": {
+    "name": "Tomasz Urban",
+    "url": "http://wonders4you.com"
+  },
+  "homepage": "http://wonders4you.com",
+  "repository": "https://github.com/wonders4you/undetectable-writer",
+  "license": "MIT",
+  "keywords": [
+    "ai-humanizer",
+    "undetectable",
+    "human-writing",
+    "claude",
+    "cursor",
+    "cline",
+    "windsurf",
+    "copilot",
+    "devin"
+  ]
+}

@@ -1,0 +1,13 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Node (if anyone adds tooling later)
+node_modules/
+package-lock.json
+yarn.lock
