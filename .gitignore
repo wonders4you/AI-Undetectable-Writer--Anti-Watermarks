@@ -11,6 +11,9 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 
+# Claude.ai upload artifact (rebuild from skills/anti-watermarks/)
+anti-watermarks.zip
+
 # Node (if anyone adds tooling later)
 node_modules/
 package-lock.json

@@ -1,25 +1,8 @@
 ---
 name: anti-watermarks
-description: >
-  Rewrite AI-generated text so it reads like a real human wrote it — natural
-  rhythm, no stylistic tells, and no SynthID-Text statistical watermark. Also
-  strip C2PA / EXIF / generator metadata from files you write (PNG, JPEG, WebP,
-  SVG, PDF, HTML, DOCX). Use when the user wants text humanized, watermarks
-  stripped, C2PA/EXIF cleaned, or runs /anti-watermarks.
-when-to-use: >
-  humanize AI text, remove watermarks, strip C2PA, clean generated PNG/PDF/HTML,
-  make writing undetectable, undetectable writer, /anti-watermarks
-argument-hint: "[paste or path to AI text]"
-allowed-tools:
-  - read
-  - edit
-  - write
-  - grep
-  - glob
-  - bash
-triggers:
-  - user
-  - model
+description: Rewrite AI-generated text so it reads like a real human wrote it — natural rhythm, no stylistic tells, and no SynthID-Text statistical watermark. Also strip C2PA / EXIF / generator metadata from files you write (PNG, JPEG, WebP, SVG, PDF, HTML, DOCX). Use when the user wants text humanized, watermarks stripped, C2PA/EXIF cleaned, or runs /anti-watermarks.
+license: MIT
+allowed-tools: Read, Write, Grep, Bash
 ---
 
 # Undetectable Writer: Anti-Watermarks

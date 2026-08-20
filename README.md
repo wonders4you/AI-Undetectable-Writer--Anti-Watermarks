@@ -142,6 +142,41 @@ Confirm with `grok inspect`. New session if the slash menu is stale.
 
 ---
 
+## Upload to claude.ai (Customize → Skills)
+
+Do **not** drop `SKILL.md` or `CLAUDE.md` onto the upload box. Claude wants a **zip of the skill folder**. The folder name must match `name: anti-watermarks`. Frontmatter may only contain `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools` — extra keys (Grok's `when-to-use`, `argument-hint`, `triggers`) make the uploader say the file has no YAML frontmatter.
+
+From the repo root:
+
+```bash
+python3 - <<'PY'
+from pathlib import Path
+import zipfile
+root, skill = Path('.'), Path('skills/anti-watermarks')
+out = Path('anti-watermarks.zip')
+if out.exists():
+    out.unlink()
+with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+    for p in skill.rglob('*'):
+        if p.is_file() and p.name != 'test_clean_file.py' and '__pycache__' not in p.parts:
+            z.write(p, Path('anti-watermarks') / p.relative_to(skill))
+print(out.resolve())
+PY
+```
+
+The zip must look like this:
+
+```
+anti-watermarks.zip
+└── anti-watermarks/
+    ├── SKILL.md
+    └── scripts/clean_file.py
+```
+
+Then: Claude → Customize → Skills → Upload → choose `anti-watermarks.zip`.
+
+---
+
 ## Install as a Codex skill
 
 Codex reads `AGENTS.md` (same rules as `CLAUDE.md`) and skills under `.codex/skills/` or `~/.codex/skills/` / `~/.agents/skills/`.
