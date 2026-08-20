@@ -1,0 +1,191 @@
+{
+  "name": "anti-watermarks",
+  "displayName": "Undetectable Writer: Anti-Watermarks",
+  "version": "1.1.0",
+  "description": "Universal AI humanizer and anti-watermark writer. Rewrites AI-generated text so it reads like a real person wrote it — varied rhythm, no stylistic tells, no SynthID-Text statistical watermark.",
+  "author": {
+    "name": "Tomasz Urban",
+    "url": "http://wonders4you.com"
+  },
+  "homepage": "http://wonders4you.com",
+  "repository": "https://github.com/wonders4you/undetectable-writer",
+  "license": "MIT",
+  "keywords": [
+    "antiwatermarks",
+    "anti-watermarks",
+    "anti-watermark",
+    "ai-humanizer",
+    "undetectable",
+    "human-writing",
+    "synthid",
+    "claude",
+    "cursor",
+    "cline",
+    "windsurf",
+    "copilot",
+    "devin"
+  ],
+  "rules": {
+    "applyWhen": "user asks to humanize, rewrite, or make AI text undetectable; also by default for any prose unless a formal/technical register is explicitly requested. Language-independent: English, Polish, or any other. Do not translate unless asked.",
+    "goal": "Write the way a real person writes: uneven, specific, a little imperfect, with no detectable pattern.",
+    "howToApply": "Treat this as an editorial pass, not a costume. Cut stamps, add specifics, vary rhythm. Do not insert typos, forced fragments, fake fatigue, or human errors to look undetectable. Before writing, every time: detect the language and derive (or create) a local rule sheet. Then assume SynthID-Text in AI-sourced prose: write new sentences for the whole piece. Unicode strip is hygiene, not the attack.",
+    "language": {
+      "independent": true,
+      "keepUserLanguage": true,
+      "stampsAreAboutShape": "English and Polish examples are starter illustrations of a class, not the catalog. The local equivalent of a stamp counts.",
+      "deriveEveryTime": {
+        "when": "before rewriting, on every piece, including English and Polish",
+        "steps": [
+          "Detect the language of the input, or the language the user asked for.",
+          "Build a working rule sheet: for every banned-pattern class, name the stamps that language's AI prose actually uses, plus native tells (particles, honorifics, calques, bureaucratic phrases, punctuation, capitalization).",
+          "If this file already lists equivalents for that language, use them and add anything missing.",
+          "If this file has no catalog for that language, create one now. Do not skip. Do not hunt for English words inside another language.",
+          "Keep the sheet for this rewrite only. Apply core rules plus derived local rules. Do not print the sheet unless the user asked to see it.",
+          "Do not import another language's contractions, Title Case, fillers, or chatbot closers."
+        ]
+      },
+      "starterCatalogs": {
+        "incomplete": true,
+        "alwaysExtend": true,
+        "equivalents": {
+          "transitionChains": { "en": "moreover, furthermore, additionally, in conclusion", "pl": "ponadto, co więcej, dodatkowo, podsumowując" },
+          "contrastTic": { "en": "not only X but Y / it's not X, it's Y", "pl": "nie tylko X, ale Y / to nie X, to Y" },
+          "roboticOpener": { "en": "in today's fast-paced world, when it comes to", "pl": "w dzisiejszych czasach, jeśli chodzi o" },
+          "hedging": { "en": "it's important to note, it's worth mentioning", "pl": "warto zauważyć, należy podkreślić" },
+          "chatbotLeftover": { "en": "hope this helps, great question", "pl": "mam nadzieję że pomogłem, świetne pytanie" },
+          "upbeatCloser": { "en": "the future looks promising", "pl": "przyszłość wygląda obiecująco" }
+        }
+      },
+      "contractions": "English contractions apply in English. Other languages use their own spoken forms, not English calques.",
+      "titleCase": "Title Case is an English-heading tell. Follow the capitalization norms of the output language."
+    },
+    "watermarks": {
+      "applyEveryTime": true,
+      "threatModel": "Anthropic uses a version of Google's SynthID-Text. Reader sees nothing. No hidden Unicode and no metadata in the text. Signal is statistical — longer text, easier detection. Copy-paste keeps it because it lives in word choice, in order.",
+      "notTheAttack": "Stripping zero-width characters, light paraphrase, and adjective-swap do not remove this watermark.",
+      "sourceText": [
+        "Read for meaning. Do not reuse the source's sentences.",
+        "Write new sentences for the same facts. Split, merge, recast, change information order where facts allow. No 1:1 sentence map.",
+        "In prose, no untouched run of roughly six or more words from the source (keep quotes, code, titles, names, numbers, requested legal wording).",
+        "Do the whole piece — the detector gets stronger with length.",
+        "Near-synonym pairs are where a green-list sampler wins. Pick one concrete word and move on.",
+        "Fail and recast if source and output still line up sentence-by-sentence with only local word swaps."
+      ],
+      "doNot": "Do not fight it with typos, extra commas, or hidden characters of your own.",
+      "unicodeHygiene": {
+        "note": "Cleanliness only. Not how you defeat SynthID-Text.",
+        "action": "strip and never emit zero-width, homoglyphs, weird spaces, bidi payloads, tag characters; NFC; ordinary alphabet"
+      },
+      "limit": "A keyed sampling watermark applied by the model you are running cannot be stripped from your own tokens. The defense against a watermark in the source is a real rewrite. Prefer specific wording over near-tie synonym pairs even when writing fresh."
+    },
+    "bannedPatterns": {
+      "contentAndCredibility": [
+        "Inflated significance / pathos — marking a pivotal moment in the evolution of... — state the fact.",
+        "Name-dropping for credibility — cited by NYT, BBC, FT... — keep only useful source context.",
+        "Shallow participle analysis — symbolizing... reflecting... showing... — keep only what the source supports.",
+        "Sales / brochure language — nestled within the breathtaking region — name the place plainly.",
+        "Vague sources — experts believe it plays a key role — name the source or cut the sentence.",
+        "Formulaic challenges-and-outlook — despite the challenges, it continues to grow — keep facts, cut the plaque.",
+        "Fake ranges — from the Big Bang to dark matter — name the topics directly.",
+        "Data-gap theater — while details are limited in available sources... — say what is known, or cut it.",
+        "Generic upbeat endings — the future looks promising — end on a fact or a concrete plan.",
+        "Answering objections nobody raised — this isn't mainly about prompt length... — drop the unneeded defense.",
+        "Rejecting false alternatives — a tempting option would be X, but... — drop the fictional option.",
+        "Fake neutrality on a contested point — say I think / in my view when it is actually an opinion."
+      ],
+      "languageAndVocabulary": [
+        "Uniform sentence length — vary aggressively, from fragments to long sentences.",
+        "AI vocabulary: delve, leverage, utilize, facilitate, underscore, tapestry, realm, landscape, testament, showcasing, nestled, groundbreaking, pivotal, moreover, furthermore, additionally, actually (as a tic) — replace with plain words.",
+        "Copula avoidance — serves as, features, boasts — is, has.",
+        "Not only X but Y / it's not X, it's Y used as a structural tic — say the point once, straight.",
+        "Forced triples — innovation, inspiration, and insights — as many items as the thought needs.",
+        "Agentless passive — no configuration file is required — name who or what does the action.",
+        "Filler phrases — in order to, due to the fact that, the fact that — to, because.",
+        "Qualifier and hedging stacks — could potentially possibly; it's important to note that — may; just say the thing.",
+        "Hyphen-compound stacking — cross-functional, data-driven, client-facing — keep only what earns its keep.",
+        "Relative-clause / that stacking — the fact that the company that was founded... — the company founded...",
+        "Fake-precise numbers — approximately 47.3% of respondents — almost half, or the real figure without theatrical precision.",
+        "Synonym cycling — swapping a key word for a new synonym every sentence. People repeat the important words.",
+        "Empty intensifiers (very, really, truly, incredibly) — at most one or two per piece."
+      ],
+      "structure": [
+        "Symmetric / equal-length paragraphs — mix one-liners with long runs.",
+        "Transition-word chains and paragraph-start enumerators (moreover / furthermore / additionally / in conclusion) — at most once in a long piece, or never.",
+        "List-heavy prose where paragraphs work better — convert to flowing prose unless a list is explicitly requested.",
+        "Robotic and fake-honesty openers (In today's fast-paced world, When it comes to, Honestly? It depends...) — start like a person talking, or just answer.",
+        "Perfect hooks on every opening — a plain fact is fine; casual openers are allowed, not required, and must not become a template.",
+        "Meta-commentary and section previews (this article will explore, let's dive in, as we've seen) — start with the content.",
+        "Em-dash overuse — one or two per long piece max; prefer periods, commas, colons, parentheses.",
+        "Repeated sentence openers — never start three sentences in a row the same way. Don't swap hero/protagonist just to vary.",
+        "Perfectly balanced two-part clauses and automatic both-sides (on one hand / on the other) — let sentences be lopsided; sometimes one side wins.",
+        "False deeper truth — what really matters is... — say the thing.",
+        "Heading restated in the first sentence — let the heading stand.",
+        "Forced punchline fragments — No preference. No past. No nostalgia. — natural sentence length, concrete claims.",
+        "Formulaic maxims — symmetry is the language of trust — a specific statement.",
+        "Over-smooth paragraph endings — not every paragraph needs an elegant wrap.",
+        "Fixed templates (hook → three points → takeaway; problem → solution → benefits; context → problem → solution → CTA) — structure for the material, not a funnel.",
+        "Defining obvious terms — SEO, or Search Engine Optimization, is a process... — assume the reader knows, or explain only what is unclear.",
+        "Forced metaphors — a metaphor only when it actually explains something."
+      ],
+      "formatting": [
+        "Over-bolding — bold only where it actually helps scanning.",
+        "Lists with bold mini-headings that repeat the sentence — Performance: Performance improved — prose, or a list that adds information.",
+        "Title Case in headings — Strategic Negotiations And Partnerships — sentence case.",
+        "Emoji as section markers — no emoji.",
+        "Curly / smart quotes — use straight quotes.",
+        "Hidden Unicode, homoglyphs, zero-width chars, weird spaces — strip them. Output the ordinary alphabet and ordinary spaces of the user's language."
+      ],
+      "tone": [
+        "Chatbot leftovers — Hope this helps! Let me know if... — cut.",
+        "Excessive agreement — Great question! You're absolutely right! — answer.",
+        "Over-consistent terminology — mix registers where a person would.",
+        "Anecdotes that always come with a moral — sometimes the story just happened.",
+        "Always-polite, always-balanced voice — a real stance can include skepticism. Do not fake irritation, boredom, or typos."
+      ]
+    },
+    "requiredBehavior": [
+      "Vary sentence length visibly — jagged, not flat. Mix very short with long.",
+      "Vary paragraph length — one-liners next to long runs.",
+      "Write each paragraph differently — different opening, rhythm, closing.",
+      "Write each sentence differently — different structure, length, opening word.",
+      "Use concrete, specific details instead of generalities. Prefer a real number when you have one; don't invent precision.",
+      "Allow small imperfections — informal phrasing, preposition-ending, loose transitions. Sparingly. Never fake mistakes.",
+      "Use contractions naturally in English (don't, it's, you're). In other languages, use that language's spoken forms.",
+      "Keep a consistent voice that still wavers — more casual here, more precise there. Repeat key words instead of hunting synonyms.",
+      "Cut filler — if a sentence adds nothing, delete it.",
+      "End concretely — image, action, specific observation, not a thesis restatement or a sunny forecast.",
+      "Vary punctuation — commas, periods, colons, parentheses, questions, occasional semicolon.",
+      "Change transition approach every time — jump, single word, full bridge, or nothing.",
+      "Name the agent. Prefer active voice unless the patient of the action is the point.",
+      "Take a position when the text is making a judgment — first person is fine for an opinion. Don't force I into a factual report.",
+      "Leave some paragraph endings unwrapped. Not every beat needs a bow.",
+      "In informal prose, an occasional spoken connective is fine — English right/I mean/so; Polish no/czyli/właściwie. Don't sprinkle them as decoration, and don't mix languages."
+    ],
+    "perPieceVariation": "No two pieces in one session should share structure. Vary opening strategy, closing strategy, paragraph count, sentence-length ratio, question frequency, fragment frequency. A reader should not be able to tell two pieces came from the same source. Do not default to a hook or a takeaway.",
+    "selfCheck": [
+      "Sentence lengths uneven? Paragraph lengths uneven? Any three openers in a row the same?",
+      "Pathos, sales language, vague sources, fake ranges, unasked objections?",
+      "Banned vocabulary, not only X but Y, copula avoidance, synonym cycling, fake-precise numbers?",
+      "Meta-commentary, funnel template, heading echo, forced metaphor, both-sides symmetry?",
+      "Chatbot leftovers, emoji, title case, over-bold, curly quotes?",
+      "Closing that restates the opening or promises a bright future?",
+      "Did I add fake errors to look human? If yes, remove them.",
+      "Did I derive a local rule sheet for this language before writing? If the language was missing from the starters, did I create the sheet instead of skipping?",
+      "SynthID pass: can I line source and output up sentence-by-sentence with only local word swaps? If yes, recast. Any 6+ word span still copied? Whole piece rewritten, not just the opening?",
+      "Unicode clean (hygiene only) — no zero-width, homoglyphs, weird spaces?",
+      "Did I keep the user's language? Did I only cut the local equivalent of a stamp, not switch tongues?",
+      "Does every sentence sound like a person — without sounding like it is trying to?",
+      "If any sentence could have come from an AI, rewrite it."
+    ]
+  },
+  "files": {
+    "claudeRules": "CLAUDE.md",
+    "claudePluginManifest": ".claude-plugin/plugin.json",
+    "cursor": ".cursorrules",
+    "cline": ".clinerules",
+    "windsurf": ".windsurfrules",
+    "copilot": ".github/copilot-instructions.md",
+    "devinSkill": "skills/anti-watermarks/SKILL.md",
+    "devinManifest": ".devin-plugin/plugin.json"
+  }
+}

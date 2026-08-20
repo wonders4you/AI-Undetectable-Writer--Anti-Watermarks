@@ -1,77 +1,125 @@
-# Undetectable Writer
+# Undetectable Writer: Anti-Watermarks
 
-A universal AI humanizer plugin. It rewrites AI-generated text so it reads like a real person wrote it — varied rhythm, natural imperfections, and no detectable patterns. Drop it into any popular AI coding or writing tool and the model follows the human-writing rules automatically.
+**AI humanizer and anti-watermark plugin** (`antiwatermarks`) for Claude, Cursor, GitHub Copilot, Cline, Windsurf, and Devin.
+
+It rewrites AI-generated text so it reads like a person wrote it: uneven rhythm, concrete detail, no ChatGPT tells, no GPT-style templates. It also targets **SynthID-Text** statistical watermarks (the kind Anthropic uses on Claude) — the mark that survives copy-paste because it lives in word choice, not in hidden Unicode.
+
+- Humanize AI text (ChatGPT, Claude, Gemini, Copilot)
+- Bypass common AI-detector fingerprints: `delve`, `moreover`, em-dash stacks, three-part lists, robotic openers
+- Remove / break **AI watermarks** (SynthID-Text, Claude watermark) by rewriting sentences, not by stripping zero-width characters
+- Works in English, Polish, and any other language the user is writing
 
 **Author:** Tomasz Urban — http://wonders4you.com  
-**License:** MIT
+**License:** MIT  
+**Keywords:** AI humanizer, undetectable AI writer, anti-watermark, antiwatermarks, SynthID-Text, Claude watermark, humanize ChatGPT text
 
 ---
 
-## What it does
+## AI humanizer: what this plugin actually does
 
-Most AI-generated text shares a fingerprint. Sentences cluster around the same length. Paragraphs come out symmetric. The same transition words show up. The same vocabulary. The same three-part lists. Detectors pick up on these patterns.
+Most AI writing is easy to spot even without a watermark. Sentences cluster around the same length. Paragraphs come out the same shape. The same transitions (`moreover`, `furthermore`, `additionally`). The same vocabulary (`delve`, `leverage`, `landscape`, `testament`). Perfect triples. Soft closers like “the future looks promising.” Detectors and readers both latch onto that.
 
-Undetectable Writer flips that. When the rules are active, the model writes the way a person does — uneven, specific, a little rough around the edges. Every sentence gets a different shape. Every paragraph breaks the mold of the one before it. No hidden schemas, no fixed templates, nothing a detector could latch onto.
+**Undetectable Writer: Anti-Watermarks** is a rule pack plus a skill. Once it is installed, the model has to write like a person and treat AI-sourced prose as watermarked.
 
-The rules cover three things:
+Five layers:
 
-1. **Banned patterns** — the tells that AI detectors look for. Uniform sentence length, transition-word chains, hedging stacks, AI vocabulary, perfect parallelism, robotic openers, restating-the-thesis closers. None of it makes it through.
-2. **Required behavior** — what human writing actually does. Jagged sentence lengths, lopsided paragraphs, concrete details, contractions, varied punctuation, small imperfections used sparingly.
-3. **Per-piece variation** — no two pieces in one session share a structure. Different opening strategy, different closing strategy, different paragraph count, different rhythm. A reader can't tell two pieces came from the same source.
+1. **Banned AI patterns** — pathos, sales language, vague sources, “not only X but Y,” synonym cycling, funnel templates, emoji, chatbot leftovers (`Hope this helps!`).
+2. **Human writing** — jagged sentence length, lopsided paragraphs, named agents, a real stance when the text is judging something, contractions, concrete endings. Small imperfections, used sparingly. Never fake typos.
+3. **Per-piece variation** — no two pieces in one session share a structure.
+4. **Editorial pass, not a costume** — cut stamps and add specifics. Do not insert typos or fake fatigue to “look human.”
+5. **Anti-watermark (SynthID-Text)** — the live watermark is statistical. A reader sees nothing. No hidden Unicode. No metadata in the text. Longer text is easier to detect. Copy-paste keeps the mark. The fix is new sentences for the whole piece, not adjective-swap, not zero-width stripping.
+
+---
+
+## Remove AI watermarks (SynthID-Text, Claude)
+
+People searching for “remove Claude watermark,” “SynthID-Text,” or “anti-watermark AI text” are usually looking at this:
+
+| Claim | Reality |
+|---|---|
+| Hidden Unicode / zero-width characters | Not how Anthropic’s mark works. We still strip them (hygiene). That does **not** defeat SynthID. |
+| Metadata in the pasted text | There isn’t any. The watermark is the words. |
+| Copy-paste removes it | No. Paste keeps the word-choice path. |
+| Swap synonyms / polish the draft | Usually keeps the token path. The detector still sees it. |
+| Longer article | Easier to detect. The whole piece has to be rewritten, not the intro. |
+
+What the plugin forces on AI-sourced text:
+
+- New sentences, same facts
+- Split, merge, recast — no 1:1 sentence map
+- No copied run of ~6+ words in prose (quotes, code, names, numbers stay)
+- One concrete word instead of near-synonym ties (`help / assist / support`) — that is where a green-list sampler wins
+
+A keyed watermark applied by **the same model you are running** cannot be stripped from that model’s own tokens. The rewrite breaks a watermark that arrived in the **source**.
+
+---
+
+## Humanize ChatGPT, Claude, Gemini, and Copilot text
+
+Use it when you need:
+
+- an **AI humanizer** for blog posts, docs, emails, essays
+- **undetectable AI writing** in the sense of no template, no banned vocabulary, no symmetric paragraphs
+- an **anti-watermark writer** for text that may carry SynthID-Text
+- rules that fire inside **Claude Code**, **Cursor**, **GitHub Copilot**, **Cline**, **Windsurf**, or **Devin** — not a separate web app you paste into
+
+It is not a promise that GPTZero, Originality.ai, Turnitin, or any named detector will always return “human.” Those tools change. The plugin attacks the actual tells: style fingerprints and statistical word-choice marks in the source.
+
+---
+
+## Languages
+
+Language-independent. English, Polish, German, Spanish, Japanese, or anything else the user is writing. It does not translate unless asked.
+
+Before every rewrite the model derives a local rule sheet (transitions, brochure words, chatbot leftovers, spoken forms). English and Polish catalogs are starters. If the language is missing, it creates the sheet on the spot.
 
 ---
 
 ## Supported tools
 
-The repo ships rule files for every popular AI tool. Copy the right one into your project and you're done.
-
 | Tool | File | Where it goes |
 |------|------|---------------|
-| Claude (CLI / Desktop) | `CLAUDE.md` | Project root (rules) |
-| Claude (plugin) | `.claude-plugin/plugin.json` + `skills/` | Install as a Claude plugin (see below) |
+| Claude (CLI / Desktop) | `CLAUDE.md` | Project root |
+| Claude Code plugin | `.claude-plugin/plugin.json` + `skills/` | Install as a plugin |
 | Cursor | `.cursorrules` | Project root |
 | Cline | `.clinerules` | Project root |
 | Windsurf | `.windsurfrules` | Project root |
 | GitHub Copilot | `.github/copilot-instructions.md` | `.github/` in your repo |
-| Devin CLI | `.devin-plugin/plugin.json` + `skills/` | Install as a Devin plugin (see below) |
+| Devin CLI | `.devin-plugin/plugin.json` + `skills/` | Install as a Devin plugin |
 
-A machine-readable config lives in `undetectable-writer.json` for tools and scripts that consume JSON.
+Machine-readable config: [`anti-watermarks.json`](anti-watermarks.json).
+
+---
+
+## Install as a Claude plugin
+
+The skill lives at `skills/anti-watermarks/SKILL.md`.
+
+```
+/anti-watermarks:anti-watermarks [paste or path to AI text]
+```
+
+From a Claude Code marketplace, add the repo as a plugin source. Locally, symlink or copy the folder into your Claude plugins directory. For per-project rules without the plugin system, copy `CLAUDE.md` into the project root.
 
 ---
 
 ## Install as a Devin plugin
 
 ```bash
-devin plugins install ./undetectable-writer
+devin plugins install ./anti-watermarks
 ```
 
-Then invoke the skill in any Devin session:
-
 ```
-/undetectable-writer:undetectable-writer [paste or path to AI text]
+/anti-watermarks:anti-watermarks [paste or path to AI text]
 ```
 
-Local installs are linked, so edits to the skill apply on the next session.
-
-## Install as a Claude plugin
-
-The repo ships a `.claude-plugin/plugin.json` manifest, so Claude Code can load it directly as a plugin. The skill lives under `skills/undetectable-writer/SKILL.md` and is auto-discovered.
-
-From a Claude Code marketplace, add the repo as a plugin source. Locally, you can symlink or copy the folder into your Claude plugins directory. Once installed, the skill is available as:
-
-```
-/undetectable-writer:undetectable-writer [paste or path to AI text]
-```
-
-For per-project rules without the plugin system, just copy `CLAUDE.md` into your project root (see below).
+Local installs are linked, so skill edits apply on the next session.
 
 ---
 
-## Install for other tools
+## Install for Cursor, Copilot, Cline, Windsurf
 
 ### Claude
-
-Copy `CLAUDE.md` into your project root. Claude reads it automatically on every session in that project.
 
 ```bash
 cp CLAUDE.md /path/to/your/project/CLAUDE.md
@@ -79,15 +127,11 @@ cp CLAUDE.md /path/to/your/project/CLAUDE.md
 
 ### Cursor
 
-Copy `.cursorrules` into your project root.
-
 ```bash
 cp .cursorrules /path/to/your/project/.cursorrules
 ```
 
 ### Cline
-
-Copy `.clinerules` into your project root.
 
 ```bash
 cp .clinerules /path/to/your/project/.clinerules
@@ -95,83 +139,75 @@ cp .clinerules /path/to/your/project/.clinerules
 
 ### Windsurf
 
-Copy `.windsurfrules` into your project root.
-
 ```bash
 cp .windsurfrules /path/to/your/project/.windsurfrules
 ```
 
 ### GitHub Copilot
 
-Copy `.github/copilot-instructions.md` into your repo's `.github/` directory.
-
 ```bash
 mkdir -p /path/to/your/repo/.github
 cp .github/copilot-instructions.md /path/to/your/repo/.github/copilot-instructions.md
 ```
 
----
-
-## Use it globally
-
-For tools that support global rules, drop the file in the global config location instead of per-project:
+### Global install
 
 - **Claude:** `~/.claude/CLAUDE.md`
-- **Cursor:** `~/.cursor/cursor.rules` (or set it in Cursor's settings)
+- **Cursor:** `~/.cursor/cursor.rules`
 - **Cline:** `~/.cline/cline.rules`
-- **Windsurf:** global rules via Windsurf settings
-- **Devin:** `~/.config/devin/skills/undetectable-writer/SKILL.md`
+- **Windsurf:** global rules in settings
+- **Devin:** `~/.config/devin/skills/anti-watermarks/SKILL.md`
 
 ---
 
-## What the rules ban
+## AI writing patterns the rules ban
 
-The full list lives in each rule file. The short version: anything that makes text feel machine-generated. Uniform sentence length. Symmetric paragraphs. Transition-word chains. Hedging stacks. Empty intensifiers. Robotic openers. Perfect three-part parallelism. Meta-commentary. Em-dash overuse. AI vocabulary (delve, leverage, utilize, facilitate, underscore, tapestry, realm, navigate the landscape). Closing summaries that restate the opening. Fixed structural templates. Repeated sentence openers. Perfectly balanced clauses.
+Full list is in the rule files. Short version:
 
-## What the rules require
+- **Content** — inflated significance, name-dropping, shallow “-ing” analysis, sales language, vague sources, fake ranges (“from X to Y”), generic upbeat endings, answering objections nobody raised
+- **Language** — uniform sentence length, AI vocabulary (`delve`, `leverage`, `utilize`, `landscape`, `testament`, `showcasing`), “serves as / boasts,” “not only X but Y,” forced triples, filler (`in order to`), fake-precise numbers, synonym cycling
+- **Structure** — symmetric paragraphs, `moreover / furthermore / additionally`, robotic openers, perfect hooks, meta-commentary, em-dash overuse, funnel templates (hook → three points → takeaway)
+- **Formatting** — over-bolding, Title Case headings, emoji, curly quotes, hidden Unicode
+- **Tone** — “Hope this helps!”, “Great question!”, anecdotes that always come with a moral
 
-Varied sentence length — jagged, not flat. Varied paragraph length — one-liners next to long runs. Each paragraph built differently. Each sentence built differently. Concrete, specific details. Small imperfections, used sparingly. Natural contractions. A consistent voice that still wavers. No filler. Concrete endings. Varied punctuation. A different transition approach every time.
-
-## Per-piece variation
-
-Every piece the model produces has to be structured differently from the last. Different opening, different closing, different paragraph count, different sentence-length ratio, different question frequency, different fragment frequency. Two pieces in one session shouldn't read like they came from the same hand.
+What they require: jagged length, concrete details, named agents, repeated key words instead of synonym hunts, natural contractions, endings that do not restate the thesis.
 
 ---
 
-## Self-check
+## FAQ
 
-Before returning any text, the model runs through a checklist:
+**Is this an AI humanizer?**  
+Yes. It humanizes AI text inside the tools you already use.
 
-- Sentence lengths uneven? Paragraph lengths uneven?
-- Any banned word? Any repeated sentence opener (three in a row)?
-- Closing paragraph restating the opening? Any templated-feeling paragraph?
-- Hedging stacks or empty intensifiers present?
-- Does every sentence sound human? If any could have come from an AI, rewrite it.
+**Does it remove AI watermarks?**  
+It breaks **SynthID-Text / Claude-style statistical watermarks** in source text by writing new sentences. It also strips zero-width Unicode. Unicode strip alone is not enough.
 
-Only when every check passes does the text come back.
+**Will copy-pasted Claude text still be watermarked?**  
+The paste still has the mark. Run it through this rewrite. Do not just tidy adjectives.
+
+**Does it work in Polish / languages other than English?**  
+Yes. Same pass. Local stamps, not an English word list.
+
+**Is it a GPTZero bypass?**  
+It removes the fingerprints those classifiers train on. It does not guarantee a score from any named detector.
 
 ---
 
 ## Repository layout
 
 ```
-undetectable-writer/
-├── .claude-plugin/
-│   └── plugin.json                          # Claude plugin manifest
-├── .devin-plugin/
-│   └── plugin.json                          # Devin plugin manifest
-├── .github/
-│   └── copilot-instructions.md              # GitHub Copilot rules
-├── skills/
-│   └── undetectable-writer/
-│       └── SKILL.md                         # Skill (full rules, shared by Claude + Devin)
-├── .clinerules                              # Cline rules
-├── .cursorrules                             # Cursor rules
-├── .windsurfrules                           # Windsurf rules
-├── CLAUDE.md                                # Claude per-project rules
-├── LICENSE                                  # MIT
-├── README.md                                # This file
-└── undetectable-writer.json                 # Machine-readable config
+anti-watermarks/
+├── .claude-plugin/plugin.json
+├── .devin-plugin/plugin.json
+├── .github/copilot-instructions.md
+├── skills/anti-watermarks/SKILL.md
+├── .clinerules
+├── .cursorrules
+├── .windsurfrules
+├── CLAUDE.md
+├── LICENSE
+├── README.md
+└── anti-watermarks.json
 ```
 
 ---

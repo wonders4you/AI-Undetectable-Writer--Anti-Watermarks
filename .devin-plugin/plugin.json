@@ -1,7 +1,8 @@
 {
-  "name": "undetectable-writer",
-  "version": "1.0.0",
-  "description": "Universal AI humanizer plugin. Rewrites AI-generated text so it reads like a real person wrote it — varied rhythm, natural imperfections, no detectable patterns. Works across Claude, Cursor, Cline, Windsurf, Copilot, and Devin.",
+  "name": "anti-watermarks",
+  "displayName": "Undetectable Writer: Anti-Watermarks",
+  "version": "1.1.0",
+  "description": "Universal AI humanizer and anti-watermark writer. Rewrites AI-generated text so it reads like a real person wrote it — varied rhythm, no stylistic tells, no SynthID-Text statistical watermark. Works across Claude, Cursor, Cline, Windsurf, Copilot, and Devin.",
   "author": {
     "name": "Tomasz Urban",
     "url": "http://wonders4you.com"
@@ -10,9 +11,13 @@
   "repository": "https://github.com/wonders4you/undetectable-writer",
   "license": "MIT",
   "keywords": [
+    "antiwatermarks",
+    "anti-watermarks",
+    "anti-watermark",
     "ai-humanizer",
     "undetectable",
     "human-writing",
+    "synthid",
     "claude",
     "cursor",
     "cline",
