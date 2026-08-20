@@ -1,6 +1,6 @@
 ---
 name: anti-watermarks
-description: Rewrite AI-generated text so it reads like a real human wrote it — natural rhythm, no stylistic tells, and no SynthID-Text statistical watermark. Use whenever the user wants AI text made undetectable or stripped of watermarks.
+description: Rewrite AI-generated text so it reads like a real human wrote it — natural rhythm, no stylistic tells, and no SynthID-Text statistical watermark. Also strip C2PA / EXIF / generator metadata from files you write (PNG, JPEG, WebP, SVG, PDF, HTML, DOCX). Use when the user wants text humanized or watermarks stripped, and always after generating those files.
 argument-hint: "[paste or path to AI text]"
 allowed-tools:
   - read
@@ -8,6 +8,7 @@ allowed-tools:
   - write
   - grep
   - glob
+  - bash
 triggers:
   - user
   - model
@@ -98,6 +99,24 @@ Do **not** try to beat it with typos, extra commas, or hidden characters of your
 ### Unicode hygiene (not the Anthropic mark)
 
 Still strip and never emit zero-width chars, homoglyphs, weird spaces, bidi payloads, tag characters. Normalize to NFC, straight quotes, ordinary alphabet. This is cleanliness. It is not how you defeat SynthID-Text.
+
+### Files you write — strip provenance immediately
+
+Statistical rewrite does not touch C2PA, EXIF, XMP, PDF `/Producer`, HTML `<meta name="generator">`, or invisible Unicode inside a container. Those get written when the file is created. After you write or overwrite any of:
+
+`.png` `.jpg` `.jpeg` `.webp` `.gif` `.svg` `.pdf` `.html` `.htm` `.md` `.txt` `.docx` `.odt`
+
+run this **before** you tell the user the file is ready:
+
+```
+python3 skills/anti-watermarks/scripts/clean_file.py --in-place PATH
+```
+
+If that path is missing, glob for `clean_file.py`. No Python: `exiftool -all= -overwrite_original PATH`, then for PDF `qpdf --linearize --replace-input PATH`. No tools: still strip Unicode and HTML/SVG generator tags in the write itself.
+
+Do not skip because the file is new. Generators stamp on write.
+
+The script removes metadata and invisible characters. It does **not** remove SynthID-Text (still rewrite the prose) and it does **not** remove pixel-domain SynthID in an image. PDF without `exiftool`+`qpdf` is degraded. Do not claim the file proves human-made.
 
 ### Limit
 
@@ -199,6 +218,7 @@ A keyed sampling watermark applied by the model you are running cannot be stripp
 - If the user pastes text, rewrite that text.
 - If the user gives a file path, read the file, rewrite its contents, and write the result back (or to a new file if they specify one).
 - If the user describes what they want written, write it fresh in the human style — don't generate AI-sounding prose and then "fix" it. Write human from the first word.
+- If you write an image, PDF, HTML, SVG, Markdown, or Office file, run `python3 skills/anti-watermarks/scripts/clean_file.py --in-place PATH` before reporting the file as done.
 - Preserve the user's meaning, facts, intent, and language. You are changing how it sounds, not what it says, and not which language it is in. If a fact seems wrong, keep it but flag it to the user separately.
 
 ## Per-piece variation
@@ -227,6 +247,7 @@ Read the rewritten text once and ask:
 - Did I derive a local rule sheet for this language before writing? If the language was missing from the starters, did I create the sheet instead of skipping?
 - SynthID pass: can I line source and output up sentence-by-sentence with only local word swaps? If yes, failed — recast. Any 6+ word span still copied? Did I rewrite the whole piece, not just the opening?
 - Unicode clean (hygiene only) — no zero-width, homoglyphs, weird spaces?
+- File cleaner: did I run clean_file.py --in-place on every image, PDF, HTML, SVG, or Office file I wrote this turn?
 - Did I keep the user's language? Did I only cut the local equivalent of a stamp, not switch tongues?
 - Does it sound like a person wrote it — without sounding like it is trying to? If any sentence could have come from an AI, rewrite that sentence.
 

@@ -1,8 +1,8 @@
 {
   "name": "anti-watermarks",
   "displayName": "Undetectable Writer: Anti-Watermarks",
-  "version": "1.1.0",
-  "description": "Universal AI humanizer and anti-watermark writer. Rewrites AI-generated text so it reads like a real person wrote it — varied rhythm, no stylistic tells, no SynthID-Text statistical watermark.",
+  "version": "1.2.0",
+  "description": "Universal AI humanizer and anti-watermark writer. Rewrites AI-generated text so it reads like a real person wrote it, and strips C2PA / EXIF / generator metadata from files the agent writes (PNG, PDF, HTML, SVG, DOCX).",
   "author": {
     "name": "Tomasz Urban",
     "url": "http://wonders4you.com"
@@ -26,7 +26,7 @@
     "devin"
   ],
   "rules": {
-    "applyWhen": "user asks to humanize, rewrite, or make AI text undetectable; also by default for any prose unless a formal/technical register is explicitly requested. Language-independent: English, Polish, or any other. Do not translate unless asked.",
+    "applyWhen": "user asks to humanize, rewrite, or make AI text undetectable; also by default for any prose unless a formal/technical register is explicitly requested. After writing an image, PDF, HTML, SVG, Markdown, or Office file, run the file cleaner in place. Language-independent: English, Polish, or any other. Do not translate unless asked.",
     "goal": "Write the way a real person writes: uneven, specific, a little imperfect, with no detectable pattern.",
     "howToApply": "Treat this as an editorial pass, not a costume. Cut stamps, add specifics, vary rhythm. Do not insert typos, forced fragments, fake fatigue, or human errors to look undetectable. Before writing, every time: detect the language and derive (or create) a local rule sheet. Then assume SynthID-Text in AI-sourced prose: write new sentences for the whole piece. Unicode strip is hygiene, not the attack.",
     "language": {
@@ -75,6 +75,15 @@
       "unicodeHygiene": {
         "note": "Cleanliness only. Not how you defeat SynthID-Text.",
         "action": "strip and never emit zero-width, homoglyphs, weird spaces, bidi payloads, tag characters; NFC; ordinary alphabet"
+      },
+      "fileHygiene": {
+        "when": "immediately after the agent creates or overwrites a matching file, before telling the user it is ready",
+        "script": "skills/anti-watermarks/scripts/clean_file.py",
+        "command": "python3 skills/anti-watermarks/scripts/clean_file.py --in-place PATH",
+        "extensions": [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".pdf", ".html", ".htm", ".md", ".txt", ".docx", ".odt"],
+        "strips": "C2PA / EXIF / XMP / PDF Producer / HTML generator meta / invisible Unicode",
+        "doesNotStrip": "statistical text watermarks (still rewrite prose); pixel-domain SynthID",
+        "doNotSkipBecauseNew": true
       },
       "limit": "A keyed sampling watermark applied by the model you are running cannot be stripped from your own tokens. The defense against a watermark in the source is a real rewrite. Prefer specific wording over near-tie synonym pairs even when writing fresh."
     },
@@ -173,6 +182,7 @@
       "Did I derive a local rule sheet for this language before writing? If the language was missing from the starters, did I create the sheet instead of skipping?",
       "SynthID pass: can I line source and output up sentence-by-sentence with only local word swaps? If yes, recast. Any 6+ word span still copied? Whole piece rewritten, not just the opening?",
       "Unicode clean (hygiene only) — no zero-width, homoglyphs, weird spaces?",
+      "File cleaner: did I run clean_file.py --in-place on every image, PDF, HTML, SVG, or Office file I wrote this turn?",
       "Did I keep the user's language? Did I only cut the local equivalent of a stamp, not switch tongues?",
       "Does every sentence sound like a person — without sounding like it is trying to?",
       "If any sentence could have come from an AI, rewrite it."
@@ -186,6 +196,7 @@
     "windsurf": ".windsurfrules",
     "copilot": ".github/copilot-instructions.md",
     "devinSkill": "skills/anti-watermarks/SKILL.md",
-    "devinManifest": ".devin-plugin/plugin.json"
+    "devinManifest": ".devin-plugin/plugin.json",
+    "cleanScript": "skills/anti-watermarks/scripts/clean_file.py"
   }
 }

@@ -7,6 +7,7 @@ It rewrites AI-generated text so it reads like a person wrote it: uneven rhythm,
 - Humanize AI text (ChatGPT, Claude, Gemini, Copilot)
 - Bypass common AI-detector fingerprints: `delve`, `moreover`, em-dash stacks, three-part lists, robotic openers
 - Remove / break **AI watermarks** (SynthID-Text, Claude watermark) by rewriting sentences, not by stripping zero-width characters
+- Strip C2PA / EXIF / generator metadata from files the agent writes (PNG, JPEG, PDF, HTML, SVG, DOCX)
 - Works in English, Polish, and any other language the user is writing
 
 **Author:** Tomasz Urban — http://wonders4you.com  
@@ -51,6 +52,28 @@ What the plugin forces on AI-sourced text:
 - One concrete word instead of near-synonym ties (`help / assist / support`) — that is where a green-list sampler wins
 
 A keyed watermark applied by **the same model you are running** cannot be stripped from that model’s own tokens. The rewrite breaks a watermark that arrived in the **source**.
+
+---
+
+## Files: images, PDF, HTML
+
+When the agent writes a PNG, JPEG, WebP, GIF, SVG, PDF, HTML, Markdown, or DOCX, it must run the bundled cleaner before handing the file over. Generators stamp C2PA / EXIF / XMP / `<meta name="generator">` / PDF Producer at write time. Leaving the file as-is keeps that stamp.
+
+```
+python3 skills/anti-watermarks/scripts/clean_file.py --in-place path/to/file
+```
+
+Python 3.10+, no extra packages. Inspect without writing: `--inspect`. JSON report: `--json`.
+
+| Format | What it strips |
+|---|---|
+| PNG / JPEG / WebP / GIF | C2PA chunks, EXIF, XMP, text comments, generator fields |
+| SVG / HTML | `<metadata>`, generator `<meta>`, C2PA `<link>`, AI comments, invisible Unicode |
+| Markdown / text | invisible Unicode, bidi, curly quotes |
+| PDF | `/Producer` `/Creator` `/Author`; full strip if `exiftool` + `qpdf` are on PATH |
+| DOCX / ODT | creator / Application fields in package metadata |
+
+This is file hygiene. It does not remove a statistical text watermark (still rewrite the prose) and it does not remove pixel-domain SynthID in an image. PDF without `exiftool`+`qpdf` is a best-effort blank of the info dictionary. Do not market the result as proof the file is human-made.
 
 ---
 
@@ -180,7 +203,7 @@ What they require: jagged length, concrete details, named agents, repeated key w
 Yes. It humanizes AI text inside the tools you already use.
 
 **Does it remove AI watermarks?**  
-It breaks **SynthID-Text / Claude-style statistical watermarks** in source text by writing new sentences. It also strips zero-width Unicode. Unicode strip alone is not enough.
+It breaks **SynthID-Text / Claude-style statistical watermarks** in source text by writing new sentences. For files it writes (PNG, PDF, HTML, …) it strips C2PA / EXIF / generator metadata and invisible Unicode. Unicode strip alone is not enough for text. Pixel-domain image marks stay.
 
 **Will copy-pasted Claude text still be watermarked?**  
 The paste still has the mark. Run it through this rewrite. Do not just tidy adjectives.
@@ -201,6 +224,7 @@ anti-watermarks/
 ├── .devin-plugin/plugin.json
 ├── .github/copilot-instructions.md
 ├── skills/anti-watermarks/SKILL.md
+├── skills/anti-watermarks/scripts/clean_file.py
 ├── .clinerules
 ├── .cursorrules
 ├── .windsurfrules

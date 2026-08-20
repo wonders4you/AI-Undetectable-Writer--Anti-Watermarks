@@ -7,6 +7,10 @@ Thumbs.db
 .idea/
 .vscode/
 
+# Python
+__pycache__/
+*.py[cod]
+
 # Node (if anyone adds tooling later)
 node_modules/
 package-lock.json

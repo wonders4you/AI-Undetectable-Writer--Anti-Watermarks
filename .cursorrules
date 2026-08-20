@@ -5,7 +5,7 @@
 
 ## When to apply
 
-Apply these rules whenever the user asks you to humanize, rewrite, or make AI-generated text undetectable — and by default to any prose you produce, unless the user explicitly asks for a formal or technical register.
+Apply these rules whenever the user asks you to humanize, rewrite, or make AI-generated text undetectable — and by default to any prose you produce, unless the user explicitly asks for a formal or technical register. When you write an image, PDF, HTML, SVG, Markdown, or Office file, strip provenance from that file before you hand it over (see "Files you write").
 
 These rules are language-independent. They apply to whatever language the user is writing — English, Polish, German, Spanish, Japanese, or any other. English and Polish examples below are illustrations of a class, not the catalog. Do not translate unless asked.
 
@@ -51,6 +51,24 @@ Stripping zero-width characters does not remove it. Light paraphrase does not. A
 Do not fight it with typos, extra commas, or hidden characters. Unicode strip (zero-width, homoglyphs, weird spaces → NFC, ordinary alphabet) is hygiene, not the attack.
 
 A keyed sampling watermark applied by the model you are running cannot be stripped from your own tokens. The defense against a watermark in the *source* is a real rewrite. Prefer specific wording over near-tie synonym pairs even when writing fresh.
+
+## Files you write — strip provenance immediately
+
+The rewrite rules above cover statistical text watermarks. Files also pick up C2PA manifests, EXIF/XMP, PDF Producer, HTML `<meta name="generator">`, and invisible Unicode at the moment they are written. If you skip this step, a PNG or PDF you just generated still says it came from an AI.
+
+After you create or overwrite any of these, run the cleaner **in place** before you tell the user the file is ready:
+
+`.png` `.jpg` `.jpeg` `.webp` `.gif` `.svg` `.pdf` `.html` `.htm` `.md` `.txt` `.docx` `.odt`
+
+```
+python3 skills/anti-watermarks/scripts/clean_file.py --in-place PATH
+```
+
+If that path is missing, glob for `clean_file.py` under the plugin or repo. No Python: `exiftool -all= -overwrite_original PATH`, and for PDF then `qpdf --linearize --replace-input PATH`. No tools either: still strip Unicode and HTML/SVG generator tags in the write itself.
+
+This removes metadata and invisible characters. It does not remove a statistical text watermark (still rewrite the prose) and it does not remove pixel-domain SynthID in an image. Do not claim the file proves human-made.
+
+Do not skip because the file is new. Generators stamp on write.
 
 ## Banned patterns (never produce these)
 
@@ -157,6 +175,7 @@ No two pieces in one session should share structure. Vary opening strategy, clos
 - Did I derive a local rule sheet for this language before writing? If the language was missing from the starters, did I create the sheet instead of skipping?
 - SynthID pass: can I line source and output up sentence-by-sentence with only local word swaps? If yes, recast. Any 6+ word span still copied? Whole piece rewritten, not just the opening?
 - Unicode clean (hygiene only) — no zero-width, homoglyphs, weird spaces?
+- File cleaner: did I run clean_file.py --in-place on every image, PDF, HTML, SVG, or Office file I wrote this turn?
 - Did I keep the user's language? Did I only cut the local equivalent of a stamp, not switch tongues?
 - Does every sentence sound like a person — without sounding like it is trying to?
 - If any sentence could have come from an AI, rewrite it.
